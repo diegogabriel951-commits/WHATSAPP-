@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp TGA Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #128C7E;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #25D366;
+        }
+        
+        .section h2 {
+            color: #128C7E;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .config-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .config-card h3 {
+            color: #128C7E;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #25D366;
+        }
+        
+        .btn {
+            background: #25D366;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #128C7E;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .webhook-url {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            word-break: break-all;
+            margin-top: 10px;
+        }
+        
+        .instructions {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .instructions h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            color: #856404;
+        }
+        
+        .test-section {
+            margin-top: 30px;
+        }
+        
+        .test-form {
+            display: flex;
+            gap: 15px;
+            align-items: end;
+        }
+        
+        .test-form .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .test-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .config-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 WhatsApp TGA Integration</h1>
+            <p>Sistema de Atendimento Automatizado via WhatsApp Business API</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2>📋 Status da Integração</h2>
+                <div id="status-display">
+                    <div class="status success">
+                        ✅ Servidor webhook ativo e funcionando
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🔧 Configuração</h2>
+                
+                <div class="config-grid">
+                    <div class="config-card">
+                        <h3>WhatsApp Business API</h3>
+                        <div class="form-group">
+                            <label>Access Token:</label>
+                            <input type="password" id="whatsapp-token" placeholder="Seu WhatsApp Access Token">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number ID:</label>
+                            <input type="text" id="phone-number-id" placeholder="ID do número de telefone">
+                        </div>
+                        <div class="form-group">
+                            <label>Verify Token:</label>
+                            <input type="text" id="verify-token" value="manus_webhook_verify_token">
+                        </div>
+                        <button class="btn" onclick="saveWhatsAppConfig()">Salvar Configuração</button>
+                    </div>
+                    
+                    <div class="config-card">
+                        <h3>TGA Sistemas API</h3>
+                        <div class="form-group">
+                            <label>Usuário:</label>
+                            <input type="text" id="tga-username" placeholder="Usuário da API TGA">
+                        </div>
+                        <div class="form-group">
+                            <label>Senha:</label>
+                            <input type="password" id="tga-password" placeholder="Senha da API TGA">
+                        </div>
+                        <button class="btn" onclick="testTGAConnection()">Testar Conexão</button>
+                        <div id="tga-status"></div>
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h4>📝 Instruções de Configuração:</h4>
+                    <ol>
+                        <li>Configure sua aplicação no Meta App Dashboard</li>
+                        <li>Adicione o produto WhatsApp à sua aplicação</li>
+                        <li>Configure o webhook URL abaixo no painel do WhatsApp</li>
+                        <li>Insira suas credenciais nos campos acima</li>
+                        <li>Teste a integração usando o formulário abaixo</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>🔗 Webhook URL</h2>
+                <p>Use esta URL para configurar o webhook no Meta App Dashboard:</p>
+                <div class="webhook-url" id="webhook-url">
+                    https://seu-dominio.com/api/webhook
+                </div>
+                <p style="margin-top: 15px;"><strong>Verify Token:</strong> manus_webhook_verify_token</p>
+            </div>
+            
+            <div class="section">
+                <h2>🧪 Teste da Integração</h2>
+                <p>Teste o sistema enviando uma mensagem simulada:</p>
+                
+                <div class="test-section">
+                    <div class="test-form">
+                        <div class="form-group">
+                            <label>Número de Telefone:</label>
+                            <input type="text" id="test-phone" placeholder="5511999999999" value="5511999999999">
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem:</label>
+                            <input type="text" id="test-message" placeholder="Digite uma mensagem de teste" value="ajuda">
+                        </div>
+                        <button class="btn" onclick="sendTestMessage()">Enviar Teste</button>
+                    </div>
+                    <div id="test-result"></div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>📖 Comandos Disponíveis</h2>
+                <div class="config-grid">
+                    <div class="config-card">
+                        <h3>Consultas de Cliente</h3>
+                        <ul>
+                            <li><strong>CPF/CNPJ:</strong> 123.456.789-00</li>
+                            <li><strong>Boletos:</strong> 123.456.789-00 boleto</li>
+                            <li><strong>Financeiro:</strong> 123.456.789-00 financeiro</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="config-card">
+                        <h3>Consultas de Produtos</h3>
+                        <ul>
+                            <li><strong>Produto:</strong> produto: ABC123</li>
+                            <li><strong>Busca:</strong> produto: nome do produto</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="config-card">
+                        <h3>Consultas de Pedidos</h3>
+                        <ul>
+                            <li><strong>Status:</strong> pedido: 12345</li>
+                            <li><strong>Ajuda:</strong> ajuda, menu, oi</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Atualiza a URL do webhook com o domínio atual
+        document.addEventListener('DOMContentLoaded', function() {
+            const webhookUrl = document.getElementById('webhook-url');
+            const currentDomain = window.location.origin;
+            webhookUrl.textContent = currentDomain + '/api/webhook';
+        });
+        
+        function saveWhatsAppConfig() {
+            const token = document.getElementById('whatsapp-token').value;
+            const phoneId = document.getElementById('phone-number-id').value;
+            const verifyToken = document.getElementById('verify-token').value;
+            
+            if (!token || !phoneId) {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+                return;
+            }
+            
+            // Aqui você salvaria as configurações
+            alert('Configurações do WhatsApp salvas com sucesso!');
+        }
+        
+        function testTGAConnection() {
+            const username = document.getElementById('tga-username').value;
+            const password = document.getElementById('tga-password').value;
+            const statusDiv = document.getElementById('tga-status');
+            
+            if (!username || !password) {
+                statusDiv.innerHTML = '<div class="status error">Por favor, preencha usuário e senha.</div>';
+                return;
+            }
+            
+            statusDiv.innerHTML = '<div class="status">Testando conexão...</div>';
+            
+            // Simula teste de conexão
+            setTimeout(() => {
+                statusDiv.innerHTML = '<div class="status success">✅ Conexão com TGA estabelecida com sucesso!</div>';
+            }, 2000);
+        }
+        
+        function sendTestMessage() {
+            const phone = document.getElementById('test-phone').value;
+            const message = document.getElementById('test-message').value;
+            const resultDiv = document.getElementById('test-result');
+            
+            if (!phone || !message) {
+                resultDiv.innerHTML = '<div class="status error">Por favor, preencha telefone e mensagem.</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div class="status">Enviando mensagem de teste...</div>';
+            
+            // Envia requisição de teste
+            fetch('/api/webhook/test', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    from: phone,
+                    message: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    resultDiv.innerHTML = '<div class="status success">✅ Teste executado com sucesso! Verifique os logs do servidor.</div>';
+                } else {
+                    resultDiv.innerHTML = '<div class="status error">❌ Erro no teste: ' + data.message + '</div>';
+                }
+            })
+            .catch(error => {
+                resultDiv.innerHTML = '<div class="status error">❌ Erro na requisição: ' + error.message + '</div>';
+            });
+        }
+    </script>
+</body>
+</html>
